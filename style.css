@@ -1,0 +1,52 @@
+:root {
+  --paper: #edf2f1;
+  --ink: #526162;
+  --panel: rgba(244, 247, 246, .86);
+  --ease-out: cubic-bezier(.23, 1, .32, 1);
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; background: #dce4e3; color: var(--ink); }
+body { font-family: Inter, ui-sans-serif, system-ui, -apple-system, "PingFang SC", sans-serif; }
+button { font: inherit; }
+
+.app { min-height: 100dvh; display: grid; grid-template-rows: auto 1fr; }
+.bar {
+  position: relative; z-index: 2; display: flex; align-items: center; justify-content: space-between;
+  gap: 20px; padding: 14px clamp(14px, 3vw, 34px); border-bottom: 1px solid rgba(82,97,98,.2);
+  background: var(--panel); backdrop-filter: blur(18px);
+}
+.title { display: grid; gap: 2px; letter-spacing: .04em; }
+.title strong { font-size: 14px; }
+.title span { font: 9px/1.2 ui-monospace, SFMono-Regular, monospace; opacity: .55; letter-spacing: .14em; }
+.actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+button {
+  min-height: 36px; padding: 7px 13px; border: 1px solid rgba(82,97,98,.4); border-radius: 999px;
+  background: rgba(255,255,255,.5); color: var(--ink); cursor: pointer;
+  transition: transform 140ms var(--ease-out), background-color 140ms var(--ease-out);
+}
+button:active { transform: scale(.96); }
+button:focus-visible { outline: 2px solid #087cac; outline-offset: 2px; }
+
+.stage { position: relative; min-height: 0; overflow: hidden; background: var(--paper); }
+#art { display: block; width: 100%; height: 100%; }
+.seed {
+  position: absolute; right: 16px; bottom: 14px; display: flex; gap: 7px; align-items: center;
+  padding: 6px 9px; border: 1px solid rgba(82,97,98,.16); border-radius: 999px;
+  background: rgba(237,242,241,.78); backdrop-filter: blur(8px); font-size: 9px; letter-spacing: .12em;
+}
+.seed code { font-size: 9px; letter-spacing: .04em; }
+
+@media (hover: hover) and (pointer: fine) {
+  button:hover { background: rgba(255,255,255,.95); transform: translateY(-1px); }
+}
+@media (max-width: 620px) {
+  .bar { align-items: flex-start; }
+  .title span { display: none; }
+  .actions { gap: 5px; }
+  button { min-height: 34px; padding: 6px 10px; font-size: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  button { transition: background-color 140ms var(--ease-out); }
+  button:active { transform: none; }
+}

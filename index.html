@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#edf2f1">
+  <title>线路花园 · 无限生成</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <main class="app">
+    <header class="bar">
+      <div class="title"><strong>线路花园</strong><span>GENERATIVE CIRCUIT GARDEN</span></div>
+      <div class="actions">
+        <button id="regenerate" type="button">重新生成</button>
+        <button id="motion" type="button" aria-pressed="true">暂停动效</button>
+        <button id="save" type="button">保存图片</button>
+      </div>
+    </header>
+    <section class="stage" aria-label="无限生成的抽象线路动画">
+      <canvas id="art"></canvas>
+      <div class="seed"><span>SEED</span><code id="seed-label"></code></div>
+    </section>
+  </main>
+  <script src="./app.js"></script>
+</body>
+</html>
