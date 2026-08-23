@@ -19,9 +19,9 @@
     const r = (salt) => rand(key, salt);
     const accentPick = r(4);
     const kindPick = r(1);
-    return { x, y, w, h, kind: kindPick < .28 ? 0 : kindPick < .53 ? 1 : 2, rotation: Math.floor(r(2) * 4),
+    return { x, y, w, h, kind: kindPick < .26 ? 0 : kindPick < .49 ? 1 : kindPick < .82 ? 2 : 3, rotation: Math.floor(r(2) * 4),
       color: COLORS[Math.floor(r(3) * COLORS.length)], accent: accentPick < .69 ? 'circle' : accentPick < .91 ? 'square' : 'wheel',
-      count: r(5) < .7 ? 1 : 2, phase: r(6), empty: r(7) < .07,
+      count: r(5) < .7 ? 1 : 2, phase: r(6), direction: r(7) < .5 ? -1 : 1,
       speed: .22 + r(8) * .28, generation };
   }
 
@@ -33,12 +33,8 @@
     unit = artSize / cols;
     modules = [];
     for (let row = 0, index = 0; row < rows; row++) {
-      let col = 0;
-      while (col < cols) {
-        const pick = rand(index + row * 71, 20);
-        let span = Math.min(pick < .7 ? 1 : pick < .96 ? 2 : 3, cols - col);
-        modules.push(makeModule(index, originX + col * unit, originY + row * unit, span * unit, unit));
-        col += span; index++;
+      for (let col = 0; col < cols; col++, index++) {
+        modules.push(makeModule(index, originX + col * unit, originY + row * unit, unit, unit));
       }
     }
     seedLabel.textContent = seed.toString(16).padStart(8, '0').toUpperCase();
@@ -59,13 +55,18 @@
 
   function drawArc(m, t) {
     const { w, h } = transformModule(m);
-    const motion = running ? Math.sin((t * m.speed + m.phase) * Math.PI * 2) : 0;
-    const radius = Math.min(w, h) * (.78 + motion * .13);
+    const cellSize = Math.min(w, h);
+    const radius = cellSize;
     const cx = -w / 2, cy = h / 2;
     ctx.beginPath(); ctx.arc(cx, cy, radius, -Math.PI / 2, 0); ctx.stroke();
-    const travel = running ? (t * m.speed * .7 + m.phase) % 1 : .66;
+    const cycle = (t * m.speed * .7 + m.phase) % 2;
+    const travel = running ? (cycle <= 1 ? cycle : 2 - cycle) : m.phase;
     const angle = -Math.PI / 2 + travel * Math.PI / 2;
-    drawAccent(m, cx + Math.cos(angle) * radius, cy + Math.sin(angle) * radius, .5 + motion * .5, Math.min(unit, h) * .075);
+    const nodeSize = Math.min(unit, h) * .075;
+    const nodeOuterRadius = nodeSize * .97 + Math.max(1.5, unit * .027) / 2;
+    const arcHalfWidth = Math.max(1.7, unit * .032) / 2;
+    const innerRadius = radius - nodeOuterRadius - arcHalfWidth;
+    drawAccent(m, cx + Math.cos(angle) * innerRadius, cy + Math.sin(angle) * innerRadius, .5, nodeSize);
   }
 
   function drawWave(m, t) {
@@ -111,14 +112,47 @@
     }
   }
 
+  function drawRunner(m, t) {
+    const { w, h } = transformModule(m);
+    const squareSize = Math.min(unit, h) * .2;
+    const borderWidth = Math.max(1.7, unit * .032);
+    const squareStroke = Math.max(1.5, unit * .027);
+    const inset = (borderWidth + squareStroke) / 2;
+    const left = -w / 2 + inset + squareSize / 2;
+    const right = w / 2 - inset - squareSize / 2;
+    const top = -h / 2 + inset + squareSize / 2;
+    const bottom = h / 2 - inset - squareSize / 2;
+    const horizontal = Math.max(0, right - left);
+    const vertical = Math.max(0, bottom - top);
+    const perimeter = Math.max(1, 2 * (horizontal + vertical));
+    const rawProgress = m.phase + (running ? t * m.speed * .32 * m.direction : 0);
+    let distance = ((rawProgress % 1) + 1) % 1 * perimeter;
+    let x = left, y = top;
+
+    if (distance <= horizontal) x += distance;
+    else if ((distance -= horizontal) <= vertical) { x = right; y += distance; }
+    else if ((distance -= vertical) <= horizontal) { x = right - distance; y = bottom; }
+    else { distance -= horizontal; y = bottom - distance; }
+
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.fillStyle = m.color;
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = Math.max(1.5, unit * .027);
+    ctx.fillRect(-squareSize / 2, -squareSize / 2, squareSize, squareSize);
+    ctx.strokeRect(-squareSize / 2, -squareSize / 2, squareSize, squareSize);
+    ctx.restore();
+  }
+
   function drawModule(m, t) {
     ctx.save(); ctx.strokeStyle = INK; ctx.lineWidth = Math.max(1.7, unit * .032); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
     ctx.strokeRect(m.x, m.y, m.w, m.h);
-    if (!m.empty) {
-      ctx.save(); ctx.beginPath(); ctx.rect(m.x + 1, m.y + 1, m.w - 2, m.h - 2); ctx.clip();
-      if (m.kind === 0) drawArc(m, t); else if (m.kind === 1) drawWave(m, t); else drawTerminal(m, t);
-      ctx.restore();
-    }
+    ctx.save(); ctx.beginPath(); ctx.rect(m.x + 1, m.y + 1, m.w - 2, m.h - 2); ctx.clip();
+    if (m.kind === 0) drawArc(m, t);
+    else if (m.kind === 1) drawWave(m, t);
+    else if (m.kind === 2) drawTerminal(m, t);
+    else drawRunner(m, t);
+    ctx.restore();
     ctx.restore();
   }
 
