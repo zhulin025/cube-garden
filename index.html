@@ -12,6 +12,8 @@
     <header class="bar">
       <div class="title-group"><div class="title"><strong>线路花园</strong><span>GENERATIVE CIRCUIT GARDEN</span></div><a class="maze-entry" href="./maze/"><strong>回路迷宫</strong><span>PLAY 2.0 →</span></a></div>
       <div class="actions">
+        <label class="grid-control" for="grid-size"><span>每行</span><input id="grid-size" type="range" min="10" max="30" step="1" value="15"><output id="grid-value" for="grid-size">15</output></label>
+        <label class="toggle-control" for="edge-motion"><input id="edge-motion" type="checkbox"><span>边框变动</span></label>
         <button id="regenerate" type="button">重新生成</button>
         <button id="motion" type="button" aria-pressed="true">暂停动效</button>
         <button id="save" type="button">保存图片</button>

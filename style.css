@@ -24,6 +24,21 @@ button { font: inherit; }
 .maze-entry strong { font-size: 11px; }
 .maze-entry span { font: 8px ui-monospace, monospace; opacity: .55; letter-spacing: .08em; }
 .actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.grid-control {
+  min-height: 36px; display: flex; align-items: center; gap: 8px; padding: 5px 11px;
+  border: 1px solid rgba(82,97,98,.4); border-radius: 999px; background: rgba(255,255,255,.5);
+  font-size: 11px; white-space: nowrap;
+}
+.grid-control input { width: clamp(76px, 9vw, 120px); accent-color: #212121; cursor: pointer; }
+.grid-control output { min-width: 2ch; font: 700 11px ui-monospace, SFMono-Regular, monospace; text-align: right; }
+.grid-control:focus-within { outline: 2px solid #087cac; outline-offset: 2px; }
+.toggle-control {
+  min-height: 36px; display: flex; align-items: center; gap: 7px; padding: 5px 11px;
+  border: 1px solid rgba(82,97,98,.4); border-radius: 999px; background: rgba(255,255,255,.5);
+  font-size: 11px; white-space: nowrap; cursor: pointer;
+}
+.toggle-control input { width: 14px; height: 14px; margin: 0; accent-color: #212121; cursor: pointer; }
+.toggle-control:focus-within { outline: 2px solid #087cac; outline-offset: 2px; }
 button {
   min-height: 36px; padding: 7px 13px; border: 1px solid rgba(82,97,98,.4); border-radius: 999px;
   background: rgba(255,255,255,.5); color: var(--ink); cursor: pointer;
@@ -50,6 +65,9 @@ button:focus-visible { outline: 2px solid #087cac; outline-offset: 2px; }
   .maze-entry { padding: 5px 8px; }
   .title span { display: none; }
   .actions { gap: 5px; }
+  .grid-control { min-height: 34px; padding: 5px 8px; }
+  .grid-control input { width: 72px; }
+  .toggle-control { min-height: 34px; padding: 5px 8px; }
   button { min-height: 34px; padding: 6px 10px; font-size: 12px; }
 }
 @media (prefers-reduced-motion: reduce) {
