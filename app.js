@@ -5,7 +5,7 @@
   const motionButton = document.querySelector('#motion');
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const COLORS = ['#ffb900', '#ff7138', '#ff456b', '#008f4f', '#0088c2'];
-  const PAPER = '#edf3f2';
+  const PAPER = '#ffffff';
   const INK = '#202729';
   let seed = freshSeed(), modules = [], running = !reduceMotion.matches;
   let started = performance.now(), lastMutation = -1, cssW = 1, cssH = 1, margin = 30, unit = 64;
@@ -21,23 +21,23 @@
     const kindPick = r(1);
     return { x, y, w, h, kind: kindPick < .28 ? 0 : kindPick < .53 ? 1 : 2, rotation: Math.floor(r(2) * 4),
       color: COLORS[Math.floor(r(3) * COLORS.length)], accent: accentPick < .69 ? 'circle' : accentPick < .91 ? 'square' : 'wheel',
-      count: r(5) < .72 ? 1 : r(5) < .94 ? 2 : 3, phase: r(6), empty: r(7) < .09,
-      speed: .22 + r(8) * .28, branch: r(9) < .32, generation };
+      count: r(5) < .7 ? 1 : 2, phase: r(6), empty: r(7) < .07,
+      speed: .22 + r(8) * .28, generation };
   }
 
   function build() {
     margin = Math.max(24, Math.min(54, Math.min(cssW, cssH) * .04));
-    const innerW = cssW - margin * 2, innerH = cssH - margin * 2;
-    const cols = Math.max(12, Math.min(22, Math.round(innerW / 68)));
-    unit = innerW / cols;
-    const rows = Math.max(8, Math.floor(innerH / unit)), rowH = innerH / rows;
+    const cols = 15, rows = 15;
+    const artSize = Math.max(1, Math.min(cssW, cssH) - margin * 2);
+    const originX = (cssW - artSize) / 2, originY = (cssH - artSize) / 2;
+    unit = artSize / cols;
     modules = [];
     for (let row = 0, index = 0; row < rows; row++) {
       let col = 0;
       while (col < cols) {
         const pick = rand(index + row * 71, 20);
         let span = Math.min(pick < .7 ? 1 : pick < .96 ? 2 : 3, cols - col);
-        modules.push(makeModule(index, margin + col * unit, margin + row * rowH, span * unit, rowH));
+        modules.push(makeModule(index, originX + col * unit, originY + row * unit, span * unit, unit));
         col += span; index++;
       }
     }
@@ -99,35 +99,21 @@
 
   function drawTerminal(m, t) {
     const { w, h } = transformModule(m), pulse = running ? .5 + .5 * Math.sin((t * .55 + m.phase) * Math.PI * 2) : .5;
-    const count = Math.min(m.count, Math.max(1, Math.floor(w / (unit * .72)))), spacing = w / (count + 1);
+    const count = m.count, spacing = w / (count + 1);
+    const direction = rand((m.x + m.y) | 0, 42) < .5 ? -1 : 1;
     for (let i = 0; i < count; i++) {
-      const baseX = -w / 2 + spacing * (i + 1), direction = rand((m.x + m.y + i) | 0, 42) < .5 ? -1 : 1;
-      const stem = h * (.27 + rand(i + m.x | 0, 43) * .25);
-      const sway = running ? Math.sin((t * m.speed + m.phase + i * .17) * Math.PI * 2) * Math.min(unit * .16, w * .08) : 0;
-      const tipX = baseX + sway, tipY = direction * (h / 2 - stem);
-      ctx.beginPath(); ctx.moveTo(baseX, direction * h / 2); ctx.lineTo(tipX, tipY); ctx.stroke();
-      if (m.branch && i === 0) {
-        const forkY = direction * (h / 2 - stem * .55);
-        ctx.beginPath(); ctx.moveTo(baseX + sway * .45, forkY); ctx.lineTo(tipX - unit * .18, tipY + direction * unit * .08); ctx.stroke();
-        drawAccent(m, tipX - unit * .18, tipY + direction * unit * .08, 1 - pulse, Math.min(unit, h) * .065);
-      }
-      drawAccent(m, tipX, tipY, pulse, Math.min(unit, h) * .12);
+      const baseX = -w / 2 + spacing * (i + 1);
+      const piston = running ? .5 + .5 * Math.sin((t * m.speed + m.phase + i * .5) * Math.PI * 2) : .5;
+      const stem = h * (.2 + piston * .3);
+      const tipY = direction * (h / 2 - stem);
+      ctx.beginPath(); ctx.moveTo(baseX, direction * h / 2); ctx.lineTo(baseX, tipY); ctx.stroke();
+      drawAccent(m, baseX, tipY, pulse, Math.min(unit, h) * (count === 2 ? .085 : .12));
     }
   }
 
   function drawModule(m, t) {
     ctx.save(); ctx.strokeStyle = INK; ctx.lineWidth = Math.max(1.7, unit * .032); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
     ctx.strokeRect(m.x, m.y, m.w, m.h);
-    if (!m.empty && m.phase < .24) {
-      const perimeter = (m.w + m.h) * 2;
-      let distance = (running ? t * m.speed * unit * 1.6 : m.phase * perimeter) % perimeter;
-      let sx = m.x, sy = m.y;
-      if (distance <= m.w) sx += distance;
-      else if ((distance -= m.w) <= m.h) { sx += m.w; sy += distance; }
-      else if ((distance -= m.h) <= m.w) { sx += m.w - distance; sy += m.h; }
-      else { distance -= m.w; sy += m.h - distance; }
-      ctx.fillStyle = m.color; ctx.beginPath(); ctx.arc(sx, sy, Math.max(2.4, unit * .05), 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    }
     if (!m.empty) {
       ctx.save(); ctx.beginPath(); ctx.rect(m.x + 1, m.y + 1, m.w - 2, m.h - 2); ctx.clip();
       if (m.kind === 0) drawArc(m, t); else if (m.kind === 1) drawWave(m, t); else drawTerminal(m, t);
