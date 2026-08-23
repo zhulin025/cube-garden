@@ -116,14 +116,10 @@ try {
   function downloadResult(dataUrl=generateResultImage(),notify=true){
     const link=document.createElement('a');link.download='cube-garden-level-'+String(level).padStart(2,'0')+'.png';link.href=dataUrl;document.body.appendChild(link);link.click();link.remove();if(notify)showToast('战绩图已保存');
   }
-  function resultFile(dataUrl){const parts=dataUrl.split(','),bytes=atob(parts[1]),buffer=new Uint8Array(bytes.length);for(let i=0;i<bytes.length;i++)buffer[i]=bytes.charCodeAt(i);return new File([buffer],'cube-garden-result.png',{type:'image/png'})}
-  async function shareToX(){
-    const dataUrl=generateResultImage(),text='我完成了 Cube Garden 回路迷宫第 '+level+' 关，用了 '+moves+' 步，用时 '+formatTime(elapsed)+'。 #CubeGarden #回路迷宫';
-    try{
-      const file=resultFile(dataUrl);
-      if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({title:'我的回路迷宫战绩',text,files:[file]});return}
-    }catch(error){if(error&&error.name==='AbortError')return}
-    downloadResult(dataUrl,false);const pageUrl=/^https?:/.test(location.href)?location.href.split('#')[0]:'';window.open('https://twitter.com/intent/tweet?text='+encodeURIComponent(text)+(pageUrl?'&url='+encodeURIComponent(pageUrl):''),'_blank','noopener,noreferrer');showToast('战绩图已下载，请在 X 中添加图片');
+  function shareToX(){
+    const text='我完成了 Cube Garden 回路迷宫第 '+level+' 关，用了 '+moves+' 步，用时 '+formatTime(elapsed)+'。 #CubeGarden #回路迷宫';
+    const pageUrl=/^https?:/.test(location.href)?location.href.split('#')[0]:'';
+    window.open('https://twitter.com/intent/tweet?text='+encodeURIComponent(text)+(pageUrl?'&url='+encodeURIComponent(pageUrl):''),'_blank','noopener,noreferrer');
   }
 
   canvas.addEventListener('pointerup',tap);document.getElementById('restart').addEventListener('click',reset);document.getElementById('hint').addEventListener('click',hint);document.getElementById('new').addEventListener('click',()=>generate());document.getElementById('again').addEventListener('click',reset);document.getElementById('next').addEventListener('click',()=>{level++;generate()});document.getElementById('view-result').addEventListener('click',()=>{successBar.classList.remove('show');showScreen(win)});document.getElementById('save-result').addEventListener('click',()=>downloadResult());document.getElementById('share-x').addEventListener('click',shareToX);addEventListener('resize',resize);new ResizeObserver(resize).observe(document.querySelector('.board-wrap'));
