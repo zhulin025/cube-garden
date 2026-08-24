@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#edf2f1">
+  <title>Cube Garden 3.0 · 字符花园</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <main class="app">
+    <header class="bar">
+      <div class="title-group"><a class="home-entry" href="../"><strong>线路花园</strong><span>VIEW 1.0 ←</span></a><div class="title"><strong>字符花园</strong><span>CUBE GARDEN 3.0</span></div><a class="maze-entry" href="../maze/"><strong>回路迷宫</strong><span>PLAY 2.0 →</span></a></div>
+      <div class="actions">
+        <form id="glyph-form" class="glyph-control" autocomplete="off">
+          <label for="glyph-input">输入一至两字</label>
+          <input id="glyph-input" type="text" value="生" maxlength="8" inputmode="text" aria-describedby="glyph-message">
+          <button type="submit">生成</button>
+        </form>
+        <label class="color-control" for="glyph-color"><span>文字线条</span><input id="glyph-color" type="color" value="#007eb6"></label>
+        <label class="grid-control" for="grid-size"><span>每行</span><input id="grid-size" type="range" min="16" max="36" step="1" value="28"><output id="grid-value" for="grid-size">28</output></label>
+        <label class="toggle-control" for="edge-motion"><input id="edge-motion" type="checkbox"><span>边框变动</span></label>
+        <button id="regenerate" type="button">重新生成</button>
+        <button id="motion" type="button" aria-pressed="true">暂停动效</button>
+        <button id="save" type="button">保存图片</button>
+      </div>
+    </header>
+    <section class="stage" aria-label="无限生成的抽象线路动画">
+      <canvas id="art"></canvas>
+      <p id="glyph-message" class="glyph-message" role="status" aria-live="polite"></p>
+      <div class="seed"><span>SEED</span><code id="seed-label"></code></div>
+    </section>
+  </main>
+  <script src="./app.js"></script>
+</body>
+</html>
