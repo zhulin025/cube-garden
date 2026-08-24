@@ -318,7 +318,7 @@
     ].filter(point => m.pathMask & point.bit);
     ctx.save();
     ctx.translate(m.x + m.w / 2, m.y + m.h / 2);
-    ctx.strokeStyle = glyphInk; ctx.lineWidth = Math.max(1.35, unit * .044); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.strokeStyle = glyphInk; ctx.lineWidth = Math.max(1.1, unit * .021); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
 
     if (!points.length) {
       ctx.beginPath(); ctx.arc(0, 0, unit * .18, 0, Math.PI * 2); ctx.stroke();

@@ -99,7 +99,7 @@
     const angle = -Math.PI / 2 + travel * Math.PI / 2;
     const nodeSize = Math.min(unit, h) * .075;
     const nodeOuterRadius = nodeSize * .97 + Math.max(1.5, unit * .027) / 2;
-    const arcHalfWidth = Math.max(1.7, unit * .032) / 2;
+    const arcHalfWidth = Math.max(1.1, unit * .021) / 2;
     const innerRadius = radius - nodeOuterRadius - arcHalfWidth;
     drawAccent(m, cx + Math.cos(angle) * innerRadius, cy + Math.sin(angle) * innerRadius, .5, nodeSize);
   }
@@ -123,7 +123,7 @@
 
   function drawAccent(m, x, y, pulse, size, shape = 'circle') {
     const radius = size * (.93 + pulse * .08);
-    ctx.save(); ctx.translate(x, y); ctx.fillStyle = m.color; ctx.strokeStyle = INK; ctx.lineWidth = Math.max(1.5, unit * .027);
+    ctx.save(); ctx.translate(x, y); ctx.fillStyle = m.color; ctx.strokeStyle = INK; ctx.lineWidth = Math.max(1, unit * .018);
     if (shape === 'square') { ctx.fillRect(-radius, -radius, radius * 2, radius * 2); ctx.strokeRect(-radius, -radius, radius * 2, radius * 2); }
     else if (shape === 'wheel') {
       ctx.beginPath(); ctx.arc(0, 0, radius * 1.7, 0, Math.PI * 2); ctx.stroke();
@@ -183,8 +183,8 @@
   function drawRunner(m, t) {
     const { w, h } = transformModule(m);
     const squareSize = Math.min(unit, h) * .2;
-    const borderWidth = Math.max(1.7, unit * .032);
-    const squareStroke = Math.max(1.5, unit * .027);
+    const borderWidth = Math.max(1.1, unit * .021);
+    const squareStroke = Math.max(1, unit * .018);
     const inset = (borderWidth + squareStroke) / 2;
     const left = -w / 2 + inset + squareSize / 2;
     const right = w / 2 - inset - squareSize / 2;
@@ -206,14 +206,14 @@
     ctx.translate(x, y);
     ctx.fillStyle = m.color;
     ctx.strokeStyle = INK;
-    ctx.lineWidth = Math.max(1.5, unit * .027);
+    ctx.lineWidth = Math.max(1, unit * .018);
     ctx.fillRect(-squareSize / 2, -squareSize / 2, squareSize, squareSize);
     ctx.strokeRect(-squareSize / 2, -squareSize / 2, squareSize, squareSize);
     ctx.restore();
   }
 
   function drawModule(m, t) {
-    ctx.save(); ctx.strokeStyle = INK; ctx.lineWidth = Math.max(1.7, unit * .032); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.save(); ctx.strokeStyle = INK; ctx.lineWidth = Math.max(1.1, unit * .021); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
     ctx.save(); ctx.beginPath(); ctx.rect(m.x + 1, m.y + 1, m.w - 2, m.h - 2); ctx.clip();
     if (m.kind === 0) drawArc(m, t);
     else if (m.kind === 1) drawPendulum(m, t);
@@ -230,7 +230,7 @@
   function drawBorders() {
     if (!modules.length) return;
     const cols = gridResolution, rows = gridResolution, originX = modules[0].x, originY = modules[0].y;
-    ctx.save(); ctx.strokeStyle = INK; ctx.lineWidth = Math.max(1.7, unit * .032); ctx.lineCap = 'butt';
+    ctx.save(); ctx.strokeStyle = INK; ctx.lineWidth = Math.max(1.1, unit * .021); ctx.lineCap = 'butt';
     ctx.beginPath();
     for (let row = 0; row <= rows; row++) for (let col = 0; col < cols; col++) if (borderH[row][col]) { const x = originX + col * unit, y = originY + row * unit; ctx.moveTo(x, y); ctx.lineTo(x + unit, y); }
     for (let row = 0; row < rows; row++) for (let col = 0; col <= cols; col++) if (borderV[row][col]) { const x = originX + col * unit, y = originY + row * unit; ctx.moveTo(x, y); ctx.lineTo(x, y + unit); }
